@@ -1,0 +1,38 @@
+# P1 - Example Voting App: Dockerfiles, one Compose file and plain Kubernetes manifests
+name: voting-app
+repo: https://github.com/dockersamples/example-voting-app
+commit: 63e9150ca17af4ed05880d4245e486481f73fcb4
+dockerfiles:
+  - vote/Dockerfile
+  - result/Dockerfile
+  - worker/Dockerfile
+  - seed-data/Dockerfile
+compose:
+  files: [docker-compose.yml]
+kubernetes:
+  sources:
+    - type: plain
+      path: k8s-specifications
+structural:
+  ignore: []
+expect:
+  services:
+    - name: vote
+      port: 80
+      http: {path: /, status: 200}
+    - name: result
+      port: 80
+      http: {path: /, status: 200}
+  connections:
+    - {from: vote, to: redis, port: 6379}
+    - {from: worker, to: redis, port: 6379}
+    - {from: worker, to: db, port: 5432}
+    - {from: result, to: db, port: 5432}
+runtime:
+  wait_timeout_in_sec: 300
+  kubernetes:
+    # The manifests reference untagged images (K8-04); they are built from the pinned commit instead
+    builds:
+      dockersamples/examplevotingapp_vote: {context: vote}
+      dockersamples/examplevotingapp_result: {context: result}
+      dockersamples/examplevotingapp_worker: {context: worker}

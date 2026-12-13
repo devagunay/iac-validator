@@ -1,0 +1,22 @@
+{
+  "name": "test-project",
+  "services": {
+    "test-app": {
+      "build": {"context": "REPOSITORY_DIR/test-app", "dockerfile": "Dockerfile", "target": "dev"},
+      "ports": [
+        {"mode": "ingress", "target": 80, "published": "8080", "protocol": "tcp"},
+        {"mode": "ingress", "target": 9229, "published": "9229", "protocol": "tcp", "host_ip": "127.0.0.1"}
+      ],
+      "expose": ["8000-8001/tcp"],
+      "depends_on": {"test-db": {"condition": "service_healthy", "required": true}}
+    },
+    "test-db": {
+      "image": "postgres:17-alpine",
+      "healthcheck": {"test": ["CMD-SHELL", "pg_isready"]}
+    },
+    "test-cache": {
+      "image": "redis",
+      "healthcheck": {"disable": true}
+    }
+  }
+}

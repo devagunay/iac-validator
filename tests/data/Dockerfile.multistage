@@ -1,0 +1,30 @@
+# escape=\
+# hadolint ignore=DL3006
+ARG BASE_IMAGE=python
+ARG BASE_TAG
+
+FROM --platform=${BUILDPLATFORM} ${BASE_IMAGE}:${BASE_TAG:-3.13-slim} AS base
+ENV APP_PORT=8080 \
+    APP_HOME=/app
+RUN apt-get update && \
+    # comment inside a continuation is ignored
+    apt-get install -y curl
+
+WORKDIR ${APP_HOME}
+
+FROM base AS dev
+EXPOSE 9229/tcp
+
+FROM base AS final
+RUN <<EOT
+echo test-heredoc
+FROM ignored-image
+EOT
+EXPOSE ${APP_PORT} 9000-9001/udp
+USER test-user:test-group
+HEALTHCHECK CMD curl -f http://localhost:8080/ || exit 1
+CMD ["python", "app.py"]
+
+FROM scratch
+COPY --from=final /app /app
+HEALTHCHECK NONE

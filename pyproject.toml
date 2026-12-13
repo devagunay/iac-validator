@@ -1,0 +1,57 @@
+[tool.poetry]
+name = "iac-validator"
+version = "0.1.0"
+description = "IaC Validator"
+authors = ["Ali Günay"]
+readme = "README.md"
+packages = [{ include = "iac_validator" }]
+
+[tool.poetry.dependencies]
+python = "^3.13"
+loguru = "^0.7.2"
+pytest = "^9.0.0"
+pyyaml = "^6.0.2"
+
+[tool.poetry.group.dev.dependencies]
+pylint = "^4.0.0"
+pytest-cov = "^7.0.0"
+# Upper bounds keep releases younger than 7 days out of the lock file (dependency cooldown)
+black = ">=26.0.0,<26.12.0"
+pre-commit = "^4.0.0"
+isort = "^9.0.0"
+astroid = "<4.4.0"
+virtualenv = "<21.16.0"
+filelock = "<4.3.3"
+python-discovery = "<1.9.9"
+
+[tool.poetry.scripts]
+iac-validator = "iac_validator.__main__:main"
+
+[tool.isort]
+profile = "black"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "static: tests of the static validation layer.",
+    "structural: tests of the structural validation layer.",
+    "runtime: tests of the runtime validation layer.",
+]
+
+[tool.coverage]
+    [tool.coverage.run]
+    omit = [
+        '__init__.py',
+        'tests/*',
+        '*/tests/*',
+    ]
+    [tool.coverage.report]
+    skip_empty = true
+    fail_under = 85
+
+[tool.pylint.main]
+fail-under = 8.0
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
